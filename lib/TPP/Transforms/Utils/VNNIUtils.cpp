@@ -58,8 +58,12 @@ std::string getTargetArchName() {
   if (libxsmm_get_target_archid() == LIBXSMM_X86_AVX2_SRF)
     return "SRF";
 
+  if ((libxsmm_get_target_archid() == LIBXSMM_X86_AVX2_ADL) ||
+      (libxsmm_get_target_archid() == LIBXSMM_X86_AVX2))
+    return "<=ADL";
+
   if ((libxsmm_get_target_archid() == LIBXSMM_X86_AVX512_CPX) ||
-		  (libxsmm_get_target_archid() == LIBXSMM_X86_AVX512_SPR))
+      (libxsmm_get_target_archid() == LIBXSMM_X86_AVX512_SPR))
     return "CPX_SPR";
 
   return "GEN";
@@ -70,8 +74,7 @@ unsigned getVnniBlockingFactor(Type type, Operation *op) {
 
   auto elementType = getElementTypeOrSelf(type);
   // libxsmm names E5M2 as BF8 and E4M3 as HF8.
-  bool isFp8 =
-      llvm::isa<Float8E5M2Type, Float8E4M3FNType>(elementType);
+  bool isFp8 = llvm::isa<Float8E5M2Type, Float8E4M3FNType>(elementType);
   if (elementType.isBF16() || elementType.isInteger(8) || isFp8) {
     // Check if a VNNI factor hint is associated to the IR via DLTI.
     auto vnniValue = dlti::utils::query(op, {"CPU", "vnni"});
@@ -79,9 +82,10 @@ unsigned getVnniBlockingFactor(Type type, Operation *op) {
       if (auto intAttr = llvm::dyn_cast<IntegerAttr>(*vnniValue))
         blockingFactor = intAttr.getInt();
     } else if (isFp8) {
-      blockingFactor = llvm::isa<Float8E5M2Type>(elementType)
-                           ? libxsmm_cpuid_dot_pack_factor(LIBXSMM_DATATYPE_BF8)
-                           : libxsmm_cpuid_dot_pack_factor(LIBXSMM_DATATYPE_HF8);
+      blockingFactor =
+          llvm::isa<Float8E5M2Type>(elementType)
+              ? libxsmm_cpuid_dot_pack_factor(LIBXSMM_DATATYPE_BF8)
+              : libxsmm_cpuid_dot_pack_factor(LIBXSMM_DATATYPE_HF8);
     } else {
       blockingFactor =
           elementType.isBF16()
