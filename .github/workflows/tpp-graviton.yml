@@ -47,6 +47,19 @@ jobs:
     needs: ec2-start
     steps:
       - uses: actions/checkout@v7
+      - name: Set up CMake
+        run: |
+          if command -v cmake >/dev/null 2>&1 &&
+             version="$(cmake --version)" &&
+             [[ "$version" =~ ^cmake[[:space:]]version[[:space:]]([0-9]+)\.([0-9]+)\.([0-9]+)($|[[:space:]]) ]] &&
+             (( 10#${BASH_REMATCH[1]} > 3 || (10#${BASH_REMATCH[1]} == 3 && 10#${BASH_REMATCH[2]} >= 31) )); then
+            cmake --version
+          else
+            python3 -m venv "$RUNNER_TEMP/llvm-cmake"
+            "$RUNNER_TEMP/llvm-cmake/bin/pip" install 'cmake>=3.31,<4'
+            "$RUNNER_TEMP/llvm-cmake/bin/cmake" --version
+            echo "$RUNNER_TEMP/llvm-cmake/bin" >> "$GITHUB_PATH"
+          fi
       - name: Graviton 3 Full Test and Benchmarks
         run: |-
           scripts/github/check_llvm.sh || \
