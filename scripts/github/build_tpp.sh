@@ -9,6 +9,8 @@
 SCRIPT_DIR=$(realpath $(dirname $0)/..)
 source ${SCRIPT_DIR}/ci/common.sh
 
+ensure_cmake
+
 LLVMROOT=${HOME}/installs/llvm
 if [ ! -d ${LLVMROOT} ]; then
   mkdir -p ${LLVMROOT}
