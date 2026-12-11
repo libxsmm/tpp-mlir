@@ -146,14 +146,16 @@ This project is made available under the Apache License 2.0 with LLVM Exceptions
 
 ## References
 
-BRGEMM: [High-Performance Deep Learning via a Single Building Block (2019)](https://arxiv.org/abs/1906.06440)
+BRGEMM (2019): [High-Performance Deep Learning via a Single Building Block](https://arxiv.org/abs/1906.06440)
 
-TPP: [Tensor Processing Primitives: A Programming Abstraction for Efficiency and Portability in Deep Learning & HPC Workloads (2021)](https://arxiv.org/abs/2104.05755)
+TPP (2021): [Tensor Processing Primitives: A Programming Abstraction for Efficiency and Portability in Deep Learning & HPC Workloads](https://arxiv.org/abs/2104.05755)
 
-PARLOOPER: [Harnessing Deep Learning and HPC Kernels via High-Level Loop and Tensor Abstractions on CPU Architectures (2023)](https://arxiv.org/abs/2304.12576)
+PARLOOPER (2023): [Harnessing Deep Learning and HPC Kernels via High-Level Loop and Tensor Abstractions on CPU Architectures](https://arxiv.org/abs/2304.12576)
 
-TPP-MLIR: [Towards a high-performance AI compiler with upstream MLIR (2024)](https://arxiv.org/abs/2404.15204)
+TPP-MLIR (2024): [Towards a high-performance AI compiler with upstream MLIR](https://arxiv.org/abs/2404.15204)
 
-VECTORIZER: [Library Liberation: Competitive Performance Matmul Through Compiler-composed Nanokernels](https://arxiv.org/abs/2511.13764)
+VECTORIZER (2025): [Library Liberation: Competitive Performance Matmul Through Compiler-composed Nanokernels](https://arxiv.org/abs/2511.13764)
 
-CACHE: [Space Filling Curves is All You Need: Communication-Avoiding Matrix Multiplication Made Simple](https://arxiv.org/abs/2601.16294)
+CACHE (2026): [Space Filling Curves is All You Need: Communication-Avoiding Matrix Multiplication Made Simple](https://arxiv.org/abs/2601.16294)
+
+DSL (2026): [Bridging Tiled Domain-Specific Languages to CPU Matrix Accelerator via MLIR Nano-Kernels](https://arxiv.org/abs/2612.04467)
