@@ -23,6 +23,8 @@
 #                             rocm or xpu. Empty to skip torch ingress (default).
 #   LIGHTHOUSE_VENV           Path to the virtual environment to create/use
 #                             (default: <lighthouse source>/.venv).
+#   LIGHTHOUSE_TRACK_REMOTE   Check out the tip of the Lighthouse branch instead
+#                             of the pinned submodule commit (default OFF).
 
 option(TPP_ENABLE_LIGHTHOUSE "Enable the LLVM Lighthouse Python integration" OFF)
 
@@ -32,32 +34,29 @@ endif()
 
 set(LIGHTHOUSE_SOURCE_DIR "${PROJECT_SOURCE_DIR}/third_party/lighthouse")
 
-option(LIGHTHOUSE_TRACK_REMOTE ON)
+option(LIGHTHOUSE_TRACK_REMOTE
+       "Track the tip of the Lighthouse branch instead of the pinned commit" OFF)
 
-set(_lighthouse_need_checkout FALSE)
-if(NOT EXISTS "${LIGHTHOUSE_SOURCE_DIR}/pyproject.toml")
-  set(_lighthouse_need_checkout TRUE)
-endif()
-if(_lighthouse_need_checkout OR LIGHTHOUSE_TRACK_REMOTE)
-  find_package(Git QUIET)
-  if(GIT_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
-    set(_lighthouse_update_args submodule update --init --recursive)
-    if(LIGHTHOUSE_TRACK_REMOTE)
-      # --remote fetches and checks out the tip of the branch configured in
-      # .gitmodules rather than the frozen gitlink.
-      set(_lighthouse_update_args submodule update --init --remote --recursive)
-    endif()
-    message(STATUS "Lighthouse: syncing submodule at ${LIGHTHOUSE_SOURCE_DIR}")
-    execute_process(
-      COMMAND ${GIT_EXECUTABLE} ${_lighthouse_update_args} -- third_party/lighthouse
-      WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-      RESULT_VARIABLE _lighthouse_submodule_result)
-    if(NOT _lighthouse_submodule_result EQUAL 0)
-      message(FATAL_ERROR
-        "Failed to update the Lighthouse submodule "
-        "(git exit code ${_lighthouse_submodule_result}). "
-        "Run manually: git submodule update --init --recursive")
-    endif()
+# Sync on every configure: reused source trees (e.g. CI runners) otherwise keep
+# the old checkout after the pinned commit moves.
+find_package(Git QUIET)
+if(GIT_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
+  set(_lighthouse_update_args submodule update --init --recursive)
+  if(LIGHTHOUSE_TRACK_REMOTE)
+    # --remote fetches and checks out the tip of the branch configured in
+    # .gitmodules rather than the frozen gitlink.
+    set(_lighthouse_update_args submodule update --init --remote --recursive)
+  endif()
+  message(STATUS "Lighthouse: syncing submodule at ${LIGHTHOUSE_SOURCE_DIR}")
+  execute_process(
+    COMMAND ${GIT_EXECUTABLE} ${_lighthouse_update_args} -- third_party/lighthouse
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    RESULT_VARIABLE _lighthouse_submodule_result)
+  if(NOT _lighthouse_submodule_result EQUAL 0)
+    message(FATAL_ERROR
+      "Failed to update the Lighthouse submodule "
+      "(git exit code ${_lighthouse_submodule_result}). "
+      "Run manually: git submodule update --init --recursive")
   endif()
 endif()
 
