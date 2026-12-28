@@ -140,6 +140,21 @@ def ConvertLinalgGenericTo32BitAccumulation : Pass<"convert-linalg-generic-to-32
                              "arith::ArithDialect" ];
 }
 
+def EmulateFp4MemRefs : Pass<"emulate-fp4-memrefs", "ModuleOp"> {
+  let summary = "Store f4E2M1FN memrefs packed, two elements per byte.";
+  let description = [{
+    LLVM stores each element of an i4 (f4E2M1FN) memref in its own byte, while
+    vector loads and stores of f4E2M1FN are bit-packed. This pass rewrites
+    f4E2M1FN memrefs (including globals and function arguments) into packed i8
+    memrefs, linearizing their indexing, so that every access agrees on the
+    packed layout. f4E2M1FN scalars and vectors keep their type.
+  }];
+  let dependentDialects = ["affine::AffineDialect",
+                           "arith::ArithDialect",
+                           "memref::MemRefDialect",
+                           "vector::VectorDialect"];
+}
+
 def ConvertXsmmToFunc : Pass<"convert-xsmm-to-func", "ModuleOp"> {
   let summary = "Convert xsmm to func";
   let description = [{

@@ -110,9 +110,10 @@ mlir::linalgx::packVNNIMatmulOp(RewriterBase &rewriter,
     auto elementType = getElementTypeOrSelf(matmulOp.getInputs()[0].getType());
     // libxsmm names E5M2 as BF8 and E4M3 as HF8.
     if (!elementType.isBF16() && !elementType.isInteger(8) &&
-        !llvm::isa<Float8E5M2Type, Float8E4M3FNType>(elementType))
+        !llvm::isa<Float8E5M2Type, Float8E4M3FNType, Float4E2M1FNType>(
+            elementType))
       return rewriter.notifyMatchFailure(matmulOp,
-                                         "require int8/bf16/fp8 type");
+                                         "require int8/bf16/fp8/fp4 type");
   }
 
   if (matmulOp.hasDynamicShape())
@@ -195,8 +196,9 @@ mlir::linalgx::packVNNIBRGemmOp(RewriterBase &rewriter,
   auto elementType = getElementTypeOrSelf(brgemmOp.getInputs()[0].getType());
   // libxsmm names E5M2 as BF8 and E4M3 as HF8.
   if (!elementType.isBF16() &&
-      !llvm::isa<Float8E5M2Type, Float8E4M3FNType>(elementType))
-    return rewriter.notifyMatchFailure(brgemmOp, "require bf16/fp8 type");
+      !llvm::isa<Float8E5M2Type, Float8E4M3FNType, Float4E2M1FNType>(
+          elementType))
+    return rewriter.notifyMatchFailure(brgemmOp, "require bf16/fp8/fp4 type");
 
   if (brgemmOp.hasDynamicShape())
     return rewriter.notifyMatchFailure(brgemmOp, "require static shape");

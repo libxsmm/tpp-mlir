@@ -214,15 +214,17 @@ private:
 
   // Partially lower the IR towards LLVM.
   void addPartialLoweringPasses() {
-    pm.addPass(memref::createExpandStridedMetadataPass());
     pm.addNestedPass<func::FuncOp>(createConvertLinalgToLoopsPass());
     if (defParallel)
       pm.addPass(createConvertSCFToOpenMPPass());
     pm.addPass(createConvertVectorToSCFPass());
-    // FP8 (E5M2/E4M3) has no native CPU arithmetic support. Emulate it by
-    // promoting operations to F32 around extf/truncf pairs.
+    // Repack f4 memrefs before subviews are expanded into strided metadata.
+    pm.addPass(createEmulateFp4MemRefs());
+    pm.addPass(memref::createExpandStridedMetadataPass());
+    // FP8 (E5M2/E4M3) and FP4 (E2M1) have no native CPU arithmetic support.
+    // Emulate them by promoting operations to F32 around extf/truncf pairs.
     mlir::arith::ArithEmulateUnsupportedFloatsOptions emulateFloatsOptions;
-    emulateFloatsOptions.sourceTypeStrs = {"f8E5M2", "f8E4M3FN"};
+    emulateFloatsOptions.sourceTypeStrs = {"f8E5M2", "f8E4M3FN", "f4E2M1FN"};
     emulateFloatsOptions.targetTypeStr = "f32";
     pm.addPass(
         mlir::arith::createArithEmulateUnsupportedFloats(emulateFloatsOptions));
@@ -230,6 +232,7 @@ private:
     arithExpandOpsOptions.includeF8E8M0 = true;
     arithExpandOpsOptions.includeF8E5M2 = true;
     arithExpandOpsOptions.includeF8E4M3FN = true;
+    arithExpandOpsOptions.includeF4E2M1 = true;
     pm.addPass(arith::createArithExpandOpsPass(arithExpandOpsOptions));
     pm.addPass(createLowerAffinePass());
   }

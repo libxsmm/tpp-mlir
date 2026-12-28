@@ -473,7 +473,8 @@ void MLIRBench::printVector(Value vector) {
     for (int64_t i = numBlocks * unrollFactor; i < numElems; i++)
       f32Vec = convertLane(f32Vec, builder.getIndexAttr(i));
     op = f32Vec;
-  } else if (elemType.isBF16()) {
+  } else if (elemType.isBF16() || isa<Float4E2M1FNType>(elemType)) {
+    // F4E2M1FN extf is expanded to integer ops by arith-expand-ops.
     VectorType vecType =
         VectorType::get(vectorValue.getShape(), builder.getF32Type());
     op = arith::ExtFOp::create(builder, unkLoc, vecType, vector, arith::FastMathFlagsAttr{});

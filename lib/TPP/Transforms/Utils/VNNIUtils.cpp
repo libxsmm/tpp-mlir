@@ -75,12 +75,16 @@ unsigned getVnniBlockingFactor(Type type, Operation *op) {
   auto elementType = getElementTypeOrSelf(type);
   // libxsmm names E5M2 as BF8 and E4M3 as HF8.
   bool isFp8 = llvm::isa<Float8E5M2Type, Float8E4M3FNType>(elementType);
-  if (elementType.isBF16() || elementType.isInteger(8) || isFp8) {
+  bool isFp4 = llvm::isa<Float4E2M1FNType>(elementType);
+  if (elementType.isBF16() || elementType.isInteger(8) || isFp8 || isFp4) {
     // Check if a VNNI factor hint is associated to the IR via DLTI.
     auto vnniValue = dlti::utils::query(op, {"CPU", "vnni"});
     if (succeeded(vnniValue)) {
       if (auto intAttr = llvm::dyn_cast<IntegerAttr>(*vnniValue))
         blockingFactor = intAttr.getInt();
+    } else if (isFp4) {
+      // libxsmm has no FP4 pack factor; ACE packs 8 FP4 values per 32 bits.
+      blockingFactor = 8;
     } else if (isFp8) {
       blockingFactor =
           llvm::isa<Float8E5M2Type>(elementType)
@@ -205,8 +209,10 @@ bool isInVnniLayout(int64_t expectedRank, ShapedType shape,
                     std::optional<unsigned> blockingFactor) {
   auto elementType = shape.getElementType();
   // libxsmm names E5M2 as BF8 and E4M3 as HF8.
-  bool isVnniType = elementType.isBF16() || elementType.isInteger(8) ||
-                    llvm::isa<Float8E5M2Type, Float8E4M3FNType>(elementType);
+  bool isVnniType =
+      elementType.isBF16() || elementType.isInteger(8) ||
+      llvm::isa<Float8E5M2Type, Float8E4M3FNType, Float4E2M1FNType>(
+          elementType);
   if (shape.getRank() != expectedRank || !isVnniType)
     return false;
 

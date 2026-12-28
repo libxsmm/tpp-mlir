@@ -39,6 +39,7 @@ add_mlir_library(TPPTransforms
   ConvertToStreamingStore.cpp
   TileDequantElementwiseOps.cpp
   ConvertLinalgGenericTo32BitAccumulation.cpp
+  EmulateFp4MemRefs.cpp
 
   ADDITIONAL_HEADER_DIRS
     ${PROJECT_SOURCE_DIR}/include/TPP
