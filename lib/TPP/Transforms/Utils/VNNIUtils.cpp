@@ -83,8 +83,7 @@ unsigned getVnniBlockingFactor(Type type, Operation *op) {
       if (auto intAttr = llvm::dyn_cast<IntegerAttr>(*vnniValue))
         blockingFactor = intAttr.getInt();
     } else if (isFp4) {
-      // libxsmm has no FP4 pack factor; ACE packs 8 FP4 values per 32 bits.
-      blockingFactor = 8;
+      blockingFactor = libxsmm_cpuid_dot_pack_factor(LIBXSMM_DATATYPE_MXFP4X2);
     } else if (isFp8) {
       blockingFactor =
           llvm::isa<Float8E5M2Type>(elementType)
