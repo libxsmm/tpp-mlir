@@ -18,6 +18,8 @@ TensorInitFloat::getTensorInitDataType(mlir::Type type) {
     return DataType::F8E5M2;
   if (llvm::isa<mlir::Float8E4M3FNType>(type))
     return DataType::F8E4M3FN;
+  if (llvm::isa<mlir::Float4E2M1FNType>(type))
+    return DataType::F4E2M1FN;
   if (type.isFloat(8))
     return DataType::F8E8M0FNU;
   if (type.isBF16())
@@ -49,6 +51,9 @@ void TensorInitFloat::convertType(llvm::APFloat &value) {
     break;
   case DataType::F8E4M3FN:
     toF8E4M3FN(value);
+    break;
+  case DataType::F4E2M1FN:
+    toF4E2M1FN(value);
     break;
   case DataType::FP16:
     toFP16(value);

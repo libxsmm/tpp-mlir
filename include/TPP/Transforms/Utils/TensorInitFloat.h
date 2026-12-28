@@ -26,11 +26,21 @@
 struct TensorInitFloat : public TensorInit<llvm::APFloat> {
   // Supported data types.
   // FP8 pure types: F8E5M2 (libxsmm BF8) and F8E4M3FN (libxsmm HF8).
-  enum class DataType { AUTO, FP16, FP32, FP64, BF16, F8E8M0FNU, F8E5M2, F8E4M3FN };
+  enum class DataType {
+    AUTO,
+    FP16,
+    FP32,
+    FP64,
+    BF16,
+    F8E8M0FNU,
+    F8E5M2,
+    F8E4M3FN,
+    F4E2M1FN
+  };
 
   static bool isTypeSupported(const mlir::Type &type) {
     return type.isF16() || type.isF32() || type.isF64() || type.isBF16() ||
-           type.isFloat(8);
+           type.isFloat(8) || mlir::isa<mlir::Float4E2M1FNType>(type);
   }
 
   // Get data type from element type.
@@ -58,6 +68,13 @@ protected:
   static void toF8E4M3FN(llvm::APFloat &value) {
     bool ignored;
     value.convert(llvm::APFloat::Float8E4M3FN(),
+                  llvm::APFloat::rmNearestTiesToEven, &ignored);
+  }
+
+  // F4E2M1FN (OCP MXFP4 element) conversion (by reference).
+  static void toF4E2M1FN(llvm::APFloat &value) {
+    bool ignored;
+    value.convert(llvm::APFloat::Float4E2M1FN(),
                   llvm::APFloat::rmNearestTiesToEven, &ignored);
   }
 

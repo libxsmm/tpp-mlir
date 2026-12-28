@@ -75,13 +75,16 @@ struct ConvertLinalgGenericTo32BitOp : OpRewritePattern<linalg::GenericOp> {
       return rewriter.notifyMatchFailure(genericOp, "No output type detected.");
 
     Type outElemType = outType.getElementType();
-    // Low-precision float types accumulated in f32: bf16, f8E5M2, f8E4M3FN.
+    // Low-precision float types accumulated in f32: bf16, f8E5M2, f8E4M3FN,
+    // f4E2M1FN.
     bool isFloatType = outElemType.isBF16() || outElemType.isF8E5M2() ||
-                       outElemType.isF8E4M3FN();
+                       outElemType.isF8E4M3FN() ||
+                       isa<Float4E2M1FNType>(outElemType);
 
     if (!isFloatType && !outElemType.isSignlessInteger(8))
       return rewriter.notifyMatchFailure(
-          genericOp, "The outs type should be BF16, F8E5M2, F8E4M3FN, or Int8.");
+          genericOp,
+          "The outs type should be BF16, F8E5M2, F8E4M3FN, F4E2M1FN, or Int8.");
 
     // For float types, accumulate in f32 and truncate back to the original
     // element type. For int8, accumulate in i32.
